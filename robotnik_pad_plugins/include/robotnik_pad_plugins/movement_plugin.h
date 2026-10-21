@@ -2,6 +2,7 @@
 #define PAD_PLUGIN_MOVEMENT_H
 
 #include <geometry_msgs/msg/twist.hpp>
+#include <std_srvs/srv/empty.hpp>
 #include <robotnik_pad/generic_pad_plugin.h>
 
 namespace KinematicModes
@@ -53,11 +54,17 @@ protected:
     bool use_accel_watchdog_;
     double watchdog_duration_;
     double wheel_base_;
+    uint8_t button_service_1_;
+    uint8_t button_service_2_;
+    std::string service_1_name_;
+    std::string service_2_name_;
 
     std::vector<int64_t> axis_accel_watchdog_;
 
     rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr twist_pub_;
     rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr twist_unsafe_pub_;
+    rclcpp::Client<std_srvs::srv::Empty>::SharedPtr service_1_;
+    rclcpp::Client<std_srvs::srv::Empty>::SharedPtr service_2_;
 
     double current_velocity_level_;
     double velocity_level_step_;

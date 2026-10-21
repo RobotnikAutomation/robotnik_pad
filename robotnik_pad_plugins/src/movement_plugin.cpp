@@ -17,6 +17,8 @@ void PadPluginMovement::initialize(const rclcpp::Node::SharedPtr& node, const st
 
     twist_pub_ = node_->create_publisher<geometry_msgs::msg::Twist>(cmd_topic_vel_, 10);
     twist_unsafe_pub_ = node_->create_publisher<geometry_msgs::msg::Twist>(cmd_topic_vel_unsafe_, 10);
+    service_1_ = node_->create_client<std_srvs::srv::Empty>(service_1_name_);
+    service_2_ = node_->create_client<std_srvs::srv::Empty>(service_2_name_);
 
     current_velocity_level_ = 0.1;
     velocity_level_step_ = 0.1;
@@ -54,6 +56,28 @@ void PadPluginMovement::execute(const std::vector<Button>& buttons, std::vector<
             {
                 RCLCPP_WARN_THROTTLE(node_->get_logger(), *node_->get_clock(), 5000, "PadPluginMovement::execute: Command discarded by accelerometer watchdog!");
                 return;
+            }
+        }
+
+         if (buttons[button_service_1_].isReleased())
+        {
+            // Log
+            RCLCPP_INFO(node_->get_logger(), "PadPluginMovement::execute: Calling service '%s' ...", service_1_name_.c_str());
+            if (service_1_->service_is_ready())
+            {
+                auto request = std::make_shared<std_srvs::srv::Empty::Request>();
+                service_1_->async_send_request(request);
+            }
+        }
+        if (buttons[button_service_2_].isReleased())
+        {
+            // Log
+            RCLCPP_INFO(node_->get_logger(), "PadPluginMovement::execute: Calling service '%s' ...", service_2_name_.c_str());
+            // Call the exterior bringup service
+            if (service_2_->service_is_ready())
+            {
+                auto request = std::make_shared<std_srvs::srv::Empty::Request>();
+                service_2_->async_send_request(request);
             }
         }
 
@@ -224,6 +248,15 @@ void PadPluginMovement::readParams(const std::string ns)
     std::vector<int64_t> default_axis_accel_watchdog = {8};
     node_->declare_parameter<std::vector<int64_t>>(ns + ".config.axis_watchdog", default_axis_accel_watchdog);
     node_->get_parameter(ns + ".config.axis_watchdog", axis_accel_watchdog_);
+
+    button_service_1_ = 8;
+    readParam(node_, ns + ".config.button_service_1", button_service_1_, button_service_1_, true);
+    button_service_2_ = 9;
+    readParam(node_, ns + ".config.button_service_2", button_service_2_, button_service_2_, true);
+    service_1_name_ = "bringup_interior";
+    readParam(node_, ns + ".config.service_1_name", service_1_name_, service_1_name_, true);
+    service_2_name_ = "bringup_exterior";
+    readParam(node_, ns + ".config.service_2_name", service_2_name_, service_2_name_, true);
 }
 
 void PadPluginMovement::stopRobot()
