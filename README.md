@@ -100,8 +100,10 @@ Available plugins:
 * ~**max_linear_speed** (double, default: 1.5):  Maximum linear speed that can be sent to the controller based on the current velocity level (0.1->1) and the current axis_linear_x or axis_linear_y value (0->1).
 * ~**max_angular_speed** (double, default: 1.5): Maximum angular speed that can be sent to the controller based on the current velocity level (0.1->1) and the current axis_angular_z value (0->1).
 * ~**cmd_topic_vel** (string, default: cmd_vel): Name of topic where the command vel is being published.
+* ~**cmd_topic_vel_unsafe** (string, default: same as cmd_topic_vel): Name of topic where the command vel is published while config.button_unsafe is pressed together with the deadman (e.g. to bypass a collision monitor that filters cmd_topic_vel). When the unsafe button is released, a zero velocity is published on this topic. If it is not set, the unsafe button has no effect.
 * ~**wheel_base** (double, default: 0): Distance between the front axle and the rear axle of the vehicle. If set to 0, ackermann kinematics will not be taken into account when kinematics are changed.
 * ~**config.button_deadman** (int, default: 5): Button number to enable any command sent to the controller.
+* ~**config.button_unsafe** (int, default: 6): Button number that, pressed together with the deadman, publishes the command on cmd_topic_vel_unsafe instead of cmd_topic_vel. Use a button that is not assigned to other functions (the default of config.button_kinematic_mode is also 6).
 * ~**config.button_speed_up** (int, default: 3): Button number to increase the current velocity level applied to the max_speed params.
 * ~**config.button_speed_down** (int, default: 1): Button number to decrease the current velocity level applied to the max_speed params.
 * ~**config.button_kinematic_mode** (int, default: 6) Button number to switch between kinematic modes: diff, omni and ackermann.

@@ -79,6 +79,12 @@ void PadPluginMovement::execute(const std::vector<Button>& buttons, std::vector<
         }
         else
         {
+            if (buttons[button_unsafe_].isReleased() && cmd_topic_vel_unsafe_ != cmd_topic_vel_)
+            {
+                // Unsafe button just released: send a stop on the unsafe topic so the last unfiltered
+                // command is not kept while the filtered input takes over
+                twist_unsafe_pub_->publish(geometry_msgs::msg::Twist());
+            }
             twist_pub_->publish(cmd_twist_);
         }
     }
@@ -211,8 +217,9 @@ void PadPluginMovement::readParams(const std::string ns)
     readParam(node_, ns + ".max_angular_speed", max_angular_speed_, max_angular_speed_, true);
     cmd_topic_vel_ = "cmd_vel";
     readParam(node_, ns + ".cmd_topic_vel", cmd_topic_vel_, cmd_topic_vel_, true);
-    cmd_topic_vel_unsafe_ = "cmd_vel_unsafe";
-    readParam(node_, ns + ".cmd_topic_vel_unsafe", cmd_topic_vel_unsafe_, cmd_topic_vel_unsafe_, true);
+    // By default the unsafe topic is the same as cmd_topic_vel, so configs without it keep the same behaviour
+    cmd_topic_vel_unsafe_ = cmd_topic_vel_;
+    readParam(node_, ns + ".cmd_topic_vel_unsafe", cmd_topic_vel_unsafe_, cmd_topic_vel_unsafe_, false);
     use_accel_watchdog_ = true;
     readParam(node_, ns + ".config.use_accel_watchdog", use_accel_watchdog_, use_accel_watchdog_, true);
     watchdog_duration_ = 0.5;
